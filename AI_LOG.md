@@ -1,0 +1,55 @@
+# AI 使用日志（AI_LOG）
+
+> 项目：游戏战队与赛事报名平台（game-team-platform）
+> 仓库：`Taojiaxuan/javaee-cd-2026-24110741113-taojiaxuan`
+> 作者：陶嘉轩（24110741113，2024级软件工程2班）　搭档：唐宇
+> 记录起始：2026-11-03　最后更新：2026-12-28
+
+## 1. 概述
+
+本项目开发过程中使用 AI 编程助手（Claude Code，Anthropic 官方 CLI）辅助完成部分编码、重构、文档与部署脚本工作。所有 AI 产出均经作者人工审查，并在本机（Windows 11 + JDK 11 + Tomcat 9 + MySQL 8）实际构建、部署、浏览器验证后提交；未经验证的 AI 输出不会进入仓库。
+
+## 2. AI 工具与协作方式
+
+| 项目 | 说明 |
+| --- | --- |
+| AI 工具 | Claude Code（Anthropic 官方命令行编程助手） |
+| 使用方式 | 对话式下达任务 → AI 读取/修改代码 → 本地构建与部署验证 → 人工检查后提交 |
+| 推送方式 | 开发环境 `github.com:443` 不可直连，使用 GitHub REST API（`api.github.com`）推送提交 |
+| 人工负责 | 需求确认、代码审查、本机部署验证、截图取证、搭档配对部署验证 |
+
+## 3. AI 使用记录（按时间）
+
+| 日期 | 任务 | AI 参与内容 | 结果 / 对应提交 |
+| --- | --- | --- | --- |
+| 2026-11-03 | 初始版本 | 辅助搭建 Spring Boot + MyBatis-Plus 版赛事报名平台骨架 | `12f8db4` 初始提交 |
+| 2026-11-30 | 技术栈迁移 | 将项目从 Spring Boot 3 + MyBatis-Plus 重构为 Java EE 8（`javax.servlet`）+ JSP/JSTL 1.2 + 原生 JDBC，war 包部署 Tomcat 9；删除启动类 / Controller / Mapper / application.yml，新增 Servlet、JDBC DAO、DBUtil / JsonUtil | `95883c3` |
+| 2026-11-30 | 实验一保留 | finalName / README 统一为 game-team-platform，新增 HelloServlet（`/hello`） | `4df09e0` |
+| 2026-12-01 | 登录与鉴权 | LoginServlet / LogoutServlet / AuthFilter（白名单 + Session 拦截）/ login.jsp / 头部登录态导航与注销入口 | `a9ee20a` `61627f9` `49d1fc2` `3364906` `c894351` |
+| 2026-12-01 | 页面路由 | PageServlet 增加 `/team/list` 直达路由 | `96a41d1` |
+| 2026-12-01 | 健康检查 | 新增 `/health`（应用 + 数据库连通性 + 配置来源 JSON）；加入 AuthFilter 白名单（修复被 302 拦截） | `e33348d` `a14d0b2` |
+| 2026-12-01 | 部署工件 | 根目录 `sql/init.sql`（幂等建库建表 + 种子数据）、`deploy/check.bat` 验证脚本、`config/app.properties.example` 配置模板、`Dockerfile` + `docker-compose.yml`（未实测，可选工件） | `17d4e83` `5c90ee0` `c50db07` `15ab170` `60fdf49` |
+| 2026-12-01 | 文档 | `DEPLOY.md` 部署手册（环境 / 构建 / 环境变量 / 8 类故障排查）；README 重写（快速开始 / 业务规则 / 健康检查 / 配对部署验证 / 截图） | `9e71e34` `8150a3c` |
+| 2026-12-01 | 细节修正 | web.xml 注释措辞调整（清除 jakarta 字样残留） | `4b286d2` |
+| 2026-12-28 | 文档补齐 | 新增本 `AI_LOG.md`、`docs/需求文档.md`、`docs/架构与数据库设计.md` | 本次提交 |
+
+## 4. 典型任务与提示词要点
+
+> 以下为任务级摘要记录，完整对话保留在作者本地开发会话中。
+
+1. **技术栈迁移**：将项目从 Spring Boot 3 + MyBatis-Plus（`jakarta.*`）重构为 Java EE 8（`javax.servlet`）+ JSP/JSTL + JDBC，war 部署 Tomcat 9；不改业务功能；排除 JSTL 传递依赖的旧版 servlet/jsp API，避免与 Tomcat 9 冲突。
+2. **登录鉴权**：实现 Session 登录（演示账号 admin / 123456）、注销、Filter 统一拦截；白名单放行登录页 / 登录接口 / 静态资源 / 健康检查 / 实验一接口；未登录 302 跳转登录页。
+3. **报名业务规则**：报名时依次校验赛事存在且在报名中、未过报名截止时间、战队存在、队员人数满足要求、未达报名战队上限、同一战队不能重复报名；违规抛出携带中文提示的业务异常。
+4. **健康检查**：`GET /health` 返回应用与数据库状态（JSON），HTTP 200 / 503；输出配置来源（环境变量 / db.properties）。
+5. **部署工件**：`sql/init.sql` 可重复执行的幂等脚本（先 DROP 再 CREATE + 种子数据）；`DEPLOY.md` 覆盖环境要求、构建、数据库初始化、环境变量注入、故障排查；`deploy/check.bat` 部署后自检。
+6. **文档补充**：依据代码与提交历史生成 README、需求文档、架构与数据库设计文档。
+
+## 5. 人工验证记录
+
+- 作者本机（Windows 11 + JDK 11 + Tomcat 9 + MySQL 8）完成数据库初始化、`mvn clean package` 构建、WAR 部署与浏览器功能验证，界面截图见 `docs/screens/`。
+- 搭档唐宇在独立环境（Windows 11 + JDK 11 + Tomcat 9 + MySQL 8）按 `DEPLOY.md` 完成部署，并以 admin 账号登录验证，证据截图见 `docs/screens/partner-deploy.png`。
+- `Dockerfile` / `docker-compose.yml` 为可选工件，编写环境未安装 Docker，**未实测**（已在 README / DEPLOY.md 中注明）。
+
+## 6. 声明
+
+本仓库代码与文档在 AI 辅助下完成，作者对全部内容负责。AI 生成的代码与文档均经作者逐项检查，并通过本机构建、部署、运行验证后方才提交。
