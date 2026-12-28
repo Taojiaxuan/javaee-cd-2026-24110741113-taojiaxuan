@@ -10,13 +10,16 @@ USE game_team;
 SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------
--- 战队表
+-- 清理旧表（幂等：先 DROP 再 CREATE；按依赖倒序删除）
 -- ---------------------------------------------------------
 DROP TABLE IF EXISTS registration;
 DROP TABLE IF EXISTS member;
 DROP TABLE IF EXISTS tournament;
 DROP TABLE IF EXISTS team;
 
+-- ---------------------------------------------------------
+-- 战队表 team
+-- ---------------------------------------------------------
 CREATE TABLE team (
     id            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
     name          VARCHAR(64)  NOT NULL COMMENT '战队名称',
@@ -30,7 +33,7 @@ CREATE TABLE team (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='战队表';
 
 -- ---------------------------------------------------------
--- 队员表
+-- 队员表 member
 -- ---------------------------------------------------------
 CREATE TABLE member (
     id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -45,7 +48,7 @@ CREATE TABLE member (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='队员表';
 
 -- ---------------------------------------------------------
--- 赛事表
+-- 赛事表 tournament（含报名截止时间 registration_deadline、状态 status 等关键字段）
 -- ---------------------------------------------------------
 CREATE TABLE tournament (
     id                    BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -63,7 +66,7 @@ CREATE TABLE tournament (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='赛事表';
 
 -- ---------------------------------------------------------
--- 报名表
+-- 报名表 registration
 -- ---------------------------------------------------------
 CREATE TABLE registration (
     id            BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',

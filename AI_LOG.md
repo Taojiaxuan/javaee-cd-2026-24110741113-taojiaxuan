@@ -27,11 +27,12 @@
 | 2026-11-30 | 实验一保留 | finalName / README 统一为 game-team-platform，新增 HelloServlet（`/hello`） | `4df09e0` |
 | 2026-12-01 | 登录与鉴权 | LoginServlet / LogoutServlet / AuthFilter（白名单 + Session 拦截）/ login.jsp / 头部登录态导航与注销入口 | `a9ee20a` `61627f9` `49d1fc2` `3364906` `c894351` |
 | 2026-12-01 | 页面路由 | PageServlet 增加 `/team/list` 直达路由 | `96a41d1` |
-| 2026-12-01 | 健康检查 | 新增 `/health`（应用 + 数据库连通性 + 配置来源 JSON）；加入 AuthFilter 白名单（修复被 302 拦截） | `e33348d` `a14d0b2` |
+| 2026-12-01 | 健康检查 | 新增 `HealthServlet`（`GET /health`）：执行 `SELECT 1` 探测数据库，返回 `status`（ok/degraded）、`db`（ok/error）、`dbError`、`configSource`（env/db.properties）的 JSON，数据库正常 HTTP 200、异常 HTTP 503；随后将其加入 `AuthFilter` 白名单（修复 `/health` 被登录过滤器 302 拦截的问题） | `e33348d` `a14d0b2` |
 | 2026-12-01 | 部署工件 | 根目录 `sql/init.sql`（幂等建库建表 + 种子数据）、`deploy/check.bat` 验证脚本、`config/app.properties.example` 配置模板、`Dockerfile` + `docker-compose.yml`（未实测，可选工件） | `17d4e83` `5c90ee0` `c50db07` `15ab170` `60fdf49` |
 | 2026-12-01 | 文档 | `DEPLOY.md` 部署手册（环境 / 构建 / 环境变量 / 8 类故障排查）；README 重写（快速开始 / 业务规则 / 健康检查 / 配对部署验证 / 截图） | `9e71e34` `8150a3c` |
 | 2026-12-01 | 细节修正 | web.xml 注释措辞调整（清除 jakarta 字样残留） | `4b286d2` |
-| 2026-12-28 | 文档补齐 | 新增本 `AI_LOG.md`、`docs/需求文档.md`、`docs/架构与数据库设计.md` | 本次提交 |
+| 2026-12-28 | 文档补齐 | 新增本 `AI_LOG.md`、`docs/需求文档.md`、`docs/架构与数据库设计.md`；README 增加「文档」小节与目录结构条目 | `f38b70f` `aaceb46` |
+| 2026-12-28 | 反馈修订 | 按教师评审意见修订：需求文档补全 FR-01-4 白名单完整清单；架构文档统一表名为小写并新增技术选型迁移对比说明；`sql/init.sql` 整理建表注释结构（澄清 tournament 建表语句）；README 快速开始补全 Tomcat 部署命令；本日志补全健康检查任务记录 | 本次提交 |
 
 ## 4. 典型任务与提示词要点
 
@@ -40,9 +41,10 @@
 1. **技术栈迁移**：将项目从 Spring Boot 3 + MyBatis-Plus（`jakarta.*`）重构为 Java EE 8（`javax.servlet`）+ JSP/JSTL + JDBC，war 部署 Tomcat 9；不改业务功能；排除 JSTL 传递依赖的旧版 servlet/jsp API，避免与 Tomcat 9 冲突。
 2. **登录鉴权**：实现 Session 登录（演示账号 admin / 123456）、注销、Filter 统一拦截；白名单放行登录页 / 登录接口 / 静态资源 / 健康检查 / 实验一接口；未登录 302 跳转登录页。
 3. **报名业务规则**：报名时依次校验赛事存在且在报名中、未过报名截止时间、战队存在、队员人数满足要求、未达报名战队上限、同一战队不能重复报名；违规抛出携带中文提示的业务异常。
-4. **健康检查**：`GET /health` 返回应用与数据库状态（JSON），HTTP 200 / 503；输出配置来源（环境变量 / db.properties）。
+4. **健康检查**：新增 `HealthServlet`（`GET /health`）——执行 `SELECT 1` 探测数据库连通性，返回应用状态 `status`（ok/degraded）、数据库状态 `db`（ok/error）、异常信息 `dbError`、配置来源 `configSource`（env / db.properties）的 JSON；数据库连通返回 HTTP 200，否则 HTTP 503；并将其加入 `AuthFilter` 白名单，避免被登录过滤器 302 拦截。
 5. **部署工件**：`sql/init.sql` 可重复执行的幂等脚本（先 DROP 再 CREATE + 种子数据）；`DEPLOY.md` 覆盖环境要求、构建、数据库初始化、环境变量注入、故障排查；`deploy/check.bat` 部署后自检。
 6. **文档补充**：依据代码与提交历史生成 README、需求文档、架构与数据库设计文档。
+7. **反馈修订**：按教师评审意见补全需求文档 FR-01-4 白名单完整清单、统一架构文档表名为小写、新增技术选型迁移前后对比说明、整理 `sql/init.sql` 建表注释结构、补全 README 快速开始的 Tomcat 部署步骤。
 
 ## 5. 人工验证记录
 

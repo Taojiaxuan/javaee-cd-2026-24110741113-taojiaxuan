@@ -45,18 +45,28 @@ mysql -uroot -p < sql/init.sql
 
 # 3. 构建
 mvn clean package -DskipTests        # 产物 target/game-team-platform.war
-
-# 4. 部署到 Tomcat 9
-#    复制 war 到 %CATALINA_HOME%\webapps\ 后启动 Tomcat
-#    更完整的步骤（含环境变量注入、故障排查）见 DEPLOY.md
-
-# 5. 访问
-#    http://localhost:8080/game-team-platform   演示账号：admin / 123456
-#    http://localhost:8080/game-team-platform/health   健康检查
-
-# 6. 部署后验证脚本
-deploy\check.bat
 ```
+
+**4. 部署到 Tomcat 9**（Windows 示例，完整说明与故障排查见 [DEPLOY.md](DEPLOY.md) 第 5 节）：
+
+```bat
+rem 1) 停 Tomcat（若在运行）
+%CATALINA_HOME%\bin\shutdown.bat
+
+rem 2) 复制 WAR 并清除旧解压目录（旧目录会导致新 war 不生效）
+rmdir /s /q "%CATALINA_HOME%\webapps\game-team-platform"
+copy /y target\game-team-platform.war "%CATALINA_HOME%\webapps\"
+
+rem 3) 启动 Tomcat，确认日志无异常、webapps\game-team-platform\ 已解压
+%CATALINA_HOME%\bin\startup.bat
+
+rem （可选）数据库连接通过环境变量注入：在 %CATALINA_HOME%\bin\setenv.bat 中设置
+rem DB_URL / DB_USER / DB_PWD（模板见 config/app.properties.example，详见 DEPLOY.md 第 4 节）
+```
+
+**5. 访问**：http://localhost:8080/game-team-platform （演示账号 `admin / 123456`）；健康检查 http://localhost:8080/game-team-platform/health
+
+**6. 部署后验证**：`deploy\check.bat`（`/health` 返回 HTTP 200 且 `"status":"ok"`；首页未登录 302 跳转登录页属正常）
 
 ## 截图
 
