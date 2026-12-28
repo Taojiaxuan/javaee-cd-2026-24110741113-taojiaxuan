@@ -83,17 +83,28 @@ deploy\check.bat
 
 ![搭档部署验证](docs/screens/partner-deploy.png)
 
+## 文档
+
+- [AI_LOG.md](AI_LOG.md)：AI 辅助开发日志（时间线、人工验证记录）
+- [docs/需求文档.md](docs/需求文档.md)：需求文档（功能需求、非功能需求、验收标准）
+- [docs/架构与数据库设计.md](docs/架构与数据库设计.md)：架构与数据库设计（分层架构、接口清单、ER 图与表结构）
+- [DEPLOY.md](DEPLOY.md)：部署手册（环境要求、构建、环境变量注入、故障排查）
+
 ## 目录结构
 
 ```
 campus_lost_platform
+├── AI_LOG.md                            # AI 辅助开发日志
 ├── DEPLOY.md                            # 部署手册（含故障排查）
 ├── Dockerfile                           # 可选容器工件（未实测）
 ├── docker-compose.yml                   # MySQL8 + Tomcat9 一键编排（未实测）
 ├── config/app.properties.example        # 配置模板（环境变量优先）
 ├── deploy/check.bat                     # 部署后验证脚本
 ├── sql/init.sql                         # 数据库初始化脚本
-├── docs/screens/                        # README 与报告使用的截图
+├── docs/                                # 项目文档与截图
+│   ├── 需求文档.md                       # 需求文档（功能/非功能需求与验收标准）
+│   ├── 架构与数据库设计.md               # 架构与数据库设计（分层架构、接口、ER 与表结构）
+│   └── screens/                         # README 与报告使用的截图
 ├── pom.xml                              # war 打包，javax.servlet/jsp/jstl + mysql + gson
 └── src/main
     ├── java/com/gameteam
