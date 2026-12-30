@@ -13,8 +13,9 @@
 | 容器 | Tomcat 9 · WAR 包部署 |
 | Web 层 | Servlet 4.0（`javax.servlet.*`）+ `@WebServlet` + Filter 登录鉴权 |
 | 视图层 | JSP + JSTL 1.2 + EL（服务端渲染） |
-| 数据访问 | 原生 JDBC + `PreparedStatement`（`try-with-resources` 管理资源） |
+| 数据访问 | 原生 JDBC + `PreparedStatement`（`try-with-resources` 管理资源）· **HikariCP 连接池** |
 | 数据库 | MySQL 8（utf8mb4） |
+| 测试 | JUnit 5（`mvn test`：报名规则 R1–R7 边界用例，桩 DAO 不依赖数据库） |
 | 其它 | Gson（JSON）· Lombok · JDK 11 · Maven |
 
 ## 功能清单
@@ -43,7 +44,7 @@
 # 2. 初始化数据库（建库 + 建表 + 种子数据）
 mysql -uroot -p < sql/init.sql
 
-# 3. 构建
+# 3. 构建（可选：先 mvn test 运行单元测试——29 个用例，不依赖数据库）
 mvn clean package -DskipTests        # 产物 target/game-team-platform.war
 ```
 
@@ -80,8 +81,9 @@ rem DB_URL / DB_USER / DB_PWD（模板见 config/app.properties.example，详见
 
 ## 部署
 
-- 完整部署手册（环境要求、构建、数据库初始化、环境变量注入、**8 类故障排查**）：[DEPLOY.md](DEPLOY.md)
-- 配置模板：`config/app.properties.example`（环境变量 `DB_URL` / `DB_USER` / `DB_PWD` 优先）
+- 完整部署手册（环境要求、构建、数据库初始化、环境变量注入、**11 类故障排查**）：[DEPLOY.md](DEPLOY.md)
+- Tomcat 调优建议（JVM 内存 / 连接器线程 / 连接池容量匹配 / 压测自测方法）：[DEPLOY.md](DEPLOY.md) 第 7 节
+- 配置模板：`config/app.properties.example`（环境变量 `DB_URL` / `DB_USER` / `DB_PWD` 优先；连接池可选 `DB_POOL_MAX` / `DB_POOL_MIN_IDLE` / `DB_POOL_TIMEOUT_MS`）
 - 可选 Docker 工件：`Dockerfile` + `docker-compose.yml`（编写环境未安装 Docker，**未实测**，仅供可选交付）
 
 ## 配对部署验证
@@ -98,6 +100,7 @@ rem DB_URL / DB_USER / DB_PWD（模板见 config/app.properties.example，详见
 - [AI_LOG.md](AI_LOG.md)：AI 辅助开发日志（时间线、人工验证记录）
 - [docs/需求文档.md](docs/需求文档.md)：需求文档（功能需求、非功能需求、验收标准）
 - [docs/架构与数据库设计.md](docs/架构与数据库设计.md)：架构与数据库设计（分层架构、接口清单、ER 图与表结构）
+- [docs/演示脚本与测试用例.md](docs/演示脚本与测试用例.md)：中期演示脚本、报名规则边界测试用例清单与连接池压测自测
 - [DEPLOY.md](DEPLOY.md)：部署手册（环境要求、构建、环境变量注入、故障排查）
 
 ## 目录结构
@@ -114,18 +117,20 @@ campus_lost_platform
 ├── docs/                                # 项目文档与截图
 │   ├── 需求文档.md                       # 需求文档（功能/非功能需求与验收标准）
 │   ├── 架构与数据库设计.md               # 架构与数据库设计（分层架构、接口、ER 与表结构）
+│   ├── 演示脚本与测试用例.md             # 中期演示脚本、边界测试用例与连接池自测
 │   └── screens/                         # README 与报告使用的截图
-├── pom.xml                              # war 打包，javax.servlet/jsp/jstl + mysql + gson
-└── src/main
-    ├── java/com/gameteam
-    │   ├── web/                         # Servlet（页面路由 + REST 接口 + 登录/退出/健康检查/鉴权过滤器）
-    │   ├── service/                     # 业务逻辑（含报名校验规则）
-    │   ├── dao/                         # JDBC 数据访问（Team/Member/Tournament/Registration）
-    │   ├── entity/ · vo/ · util/ · common/
-    ├── resources
-    │   ├── db.properties                # 连接默认值（可被环境变量覆盖）
-    │   └── sql/init.sql                 # 建库建表 + 种子数据（war 内同步副本）
-    └── webapp
-        ├── login.jsp                    # 登录页
-        └── WEB-INF/jsp/                 # 首页/战队/队员/赛事/报名页面（JSTL 渲染）
+├── pom.xml                              # war 打包，javax.servlet/jsp/jstl + mysql + gson + HikariCP + JUnit
+├── src/main
+│   ├── java/com/gameteam
+│   │   ├── web/                         # Servlet（页面路由 + REST 接口 + 登录/退出/健康检查/鉴权过滤器/生命周期监听）
+│   │   ├── service/                     # 业务逻辑（含报名校验规则，统一封装 requireXxx 校验方法）
+│   │   ├── dao/                         # JDBC 数据访问（Team/Member/Tournament/Registration）
+│   │   ├── entity/ · vo/ · util/ · common/   # util.DBUtil：HikariCP 连接池与配置
+│   ├── resources
+│   │   ├── db.properties                # 连接默认值（可被环境变量覆盖）
+│   │   └── sql/init.sql                 # 建库建表 + 种子数据（war 内同步副本）
+│   └── webapp
+│       ├── login.jsp                    # 登录页
+│       └── WEB-INF/jsp/                 # 首页/战队/队员/赛事/报名页面（JSTL 渲染）
+└── src/test/java/com/gameteam/service   # 单元测试 RegistrationServiceTest（R1–R7 边界用例，不依赖数据库）
 ```

@@ -28,11 +28,7 @@ public class TeamService {
     }
 
     public TeamVO get(Long id) {
-        Team team = teamDao.getById(id);
-        if (team == null) {
-            throw new BusinessException("战队不存在");
-        }
-        return toVO(team);
+        return toVO(requireTeam(id));
     }
 
     public Team create(Team team) {
@@ -44,9 +40,7 @@ public class TeamService {
     }
 
     public Team update(Team team) {
-        if (team.getId() == null || teamDao.getById(team.getId()) == null) {
-            throw new BusinessException("战队不存在");
-        }
+        requireTeam(team.getId());
         checkNameUnique(team.getName(), team.getId());
         teamDao.update(team);
         return teamDao.getById(team.getId());
@@ -54,10 +48,17 @@ public class TeamService {
 
     /** 删除战队，同时删除其队员与报名记录。 */
     public void delete(Long id) {
-        if (teamDao.getById(id) == null) {
+        requireTeam(id);
+        teamDao.deleteCascade(id);
+    }
+
+    /** 战队必须存在（get / update / delete 共用）。 */
+    private Team requireTeam(Long id) {
+        Team team = (id == null) ? null : teamDao.getById(id);
+        if (team == null) {
             throw new BusinessException("战队不存在");
         }
-        teamDao.deleteCascade(id);
+        return team;
     }
 
     private void checkNameUnique(String name, Long excludeId) {

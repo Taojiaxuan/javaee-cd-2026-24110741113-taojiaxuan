@@ -20,11 +20,7 @@ public class TournamentService {
     }
 
     public Tournament get(Long id) {
-        Tournament tournament = tournamentDao.getById(id);
-        if (tournament == null) {
-            throw new BusinessException("赛事不存在");
-        }
-        return tournament;
+        return requireTournament(id);
     }
 
     public Tournament create(Tournament tournament) {
@@ -36,9 +32,7 @@ public class TournamentService {
     }
 
     public Tournament update(Tournament tournament) {
-        if (tournament.getId() == null || tournamentDao.getById(tournament.getId()) == null) {
-            throw new BusinessException("赛事不存在");
-        }
+        requireTournament(tournament.getId());
         validate(tournament);
         tournamentDao.update(tournament);
         return tournamentDao.getById(tournament.getId());
@@ -46,10 +40,17 @@ public class TournamentService {
 
     /** 删除赛事，同时删除其报名记录。 */
     public void delete(Long id) {
-        if (tournamentDao.getById(id) == null) {
+        requireTournament(id);
+        tournamentDao.deleteCascade(id);
+    }
+
+    /** 赛事必须存在（get / update / delete 共用）。 */
+    private Tournament requireTournament(Long id) {
+        Tournament tournament = (id == null) ? null : tournamentDao.getById(id);
+        if (tournament == null) {
             throw new BusinessException("赛事不存在");
         }
-        tournamentDao.deleteCascade(id);
+        return tournament;
     }
 
     private void validate(Tournament t) {

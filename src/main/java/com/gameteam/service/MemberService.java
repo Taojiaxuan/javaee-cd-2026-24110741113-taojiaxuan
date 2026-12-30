@@ -22,20 +22,14 @@ public class MemberService {
     }
 
     public Member get(Long id) {
-        Member member = memberDao.getById(id);
-        if (member == null) {
-            throw new BusinessException("队员不存在");
-        }
-        return member;
+        return requireMember(id);
     }
 
     public Member create(Member member) {
         if (member.getName() == null || member.getName().isBlank()) {
             throw new BusinessException("姓名不能为空");
         }
-        if (member.getTeamId() == null || teamDao.getById(member.getTeamId()) == null) {
-            throw new BusinessException("所属战队不存在");
-        }
+        requireTeamExists(member.getTeamId());
         member.setId(null);
         member.setCreateTime(LocalDateTime.now());
         memberDao.insert(member);
@@ -43,25 +37,37 @@ public class MemberService {
     }
 
     public Member update(Member member) {
-        if (member.getId() == null || memberDao.getById(member.getId()) == null) {
-            throw new BusinessException("队员不存在");
-        }
-        if (member.getTeamId() != null && teamDao.getById(member.getTeamId()) == null) {
-            throw new BusinessException("所属战队不存在");
+        requireMember(member.getId());
+        if (member.getTeamId() != null) {
+            requireTeamExists(member.getTeamId());
         }
         memberDao.update(member);
         return memberDao.getById(member.getId());
     }
 
     public void delete(Long id) {
-        if (memberDao.getById(id) == null) {
-            throw new BusinessException("队员不存在");
-        }
+        requireMember(id);
         memberDao.deleteById(id);
     }
 
     /** 统计某战队队员数量，供报名校验使用。 */
     public int countByTeam(Long teamId) {
         return memberDao.countByTeam(teamId);
+    }
+
+    /** 队员必须存在（get / update / delete 共用）。 */
+    private Member requireMember(Long id) {
+        Member member = (id == null) ? null : memberDao.getById(id);
+        if (member == null) {
+            throw new BusinessException("队员不存在");
+        }
+        return member;
+    }
+
+    /** 所属战队必须存在（create / update 共用）。 */
+    private void requireTeamExists(Long teamId) {
+        if (teamId == null || teamDao.getById(teamId) == null) {
+            throw new BusinessException("所属战队不存在");
+        }
     }
 }

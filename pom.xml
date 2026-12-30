@@ -85,6 +85,34 @@
             <version>2.10.1</version>
         </dependency>
 
+        <!-- 数据库连接池：HikariCP（5.x 兼容 Java 11），替代 DriverManager 每次新建连接 -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.0.1</version>
+        </dependency>
+
+        <!-- 日志门面：HikariCP 依赖 slf4j-api；slf4j-nop 作为 NOP 绑定静默（应用日志由 Tomcat 输出） -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>1.7.36</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>1.7.36</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- 单元测试：JUnit 5（Jupiter），仅测试期使用 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Lombok：仅编译期，不打进包 -->
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -119,6 +147,12 @@
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
+            </plugin>
+            <!-- 单元测试（JUnit 5）：mvn test 运行 RegistrationServiceTest 等边界用例 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
             </plugin>
         </plugins>
     </build>
